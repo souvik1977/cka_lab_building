@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: nginx-replicaset
+  labels:
+    app: web-frontend
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      tier: frontend
+  template:
+    metadata:
+     labels:
+       tier: frontend
+    spec:
+      containers:
+        - name: web-app
+          image: nginx:1.30
+          ports:
+            - containerPort: 80

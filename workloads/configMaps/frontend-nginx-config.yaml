@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mydemo-backend-app-config
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / {
+        return 200 'Frontend application is running.\n';
+        add_header Content-type text/plain;
+      }
+
+      location /api/ {
+        proxy_pass http://mydemo-backend-svc:8080/;
+      }
+    }

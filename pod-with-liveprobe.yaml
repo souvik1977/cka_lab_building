@@ -1,0 +1,22 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-liveness-exec
+  labels:
+    app: pod-liveness-exec
+spec:
+  containers:
+    - name: pod-liveness-cont
+      image: busybox:1.27.2
+      args:
+        - /bin/sh
+        - -c
+        - touch /tmp/healthy; echo 1 > /tmp/healthy; sleep 30; rm -f /tmp/healthy; sleep 60
+      livenessProbe:
+        exec:
+          command:
+            - cat
+            - /tmp/healthy
+        initialDelaySeconds: 15
+        periodSeconds: 5

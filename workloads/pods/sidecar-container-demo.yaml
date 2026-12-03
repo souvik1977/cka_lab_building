@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-proxy-pod
+spec:
+  containers:
+  - name: nginx-server
+    image: nginx:1.30-alpine
+    ports:
+    - containerPort: 80
+    volumeMounts:
+    - name: shared-logs
+      mountPath: /var/log/nginx
+
+  - name: logging-container
+    image: fluent/fluent-bit:3.0
+    restartPolicy: Always
+    volumeMounts:
+      - name: shared-logs
+        mountPath: /var/log/app-logs
+    command: ["/fluent-bit/bin/fluent-bit"]
+    args:
+     - "-i"
+     - "tail"
+     - "-p"
+     - "path=/var/log/app-logs/access.log"
+     - "-o"
+     - "stdout"
+  volumes:
+    - name: shared-logs
+      emptyDir: {}

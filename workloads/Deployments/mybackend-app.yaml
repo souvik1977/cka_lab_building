@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-app-deployment
+  labels:
+    app: backend-app
+    dept: DB
+    env: dev 
+spec:
+  replicas: 3
+  template:
+    metadata:
+      name: backend-app
+      labels:
+        app: backend-app
+    spec:
+      containers:
+        - name: backend-app-cont
+          image: hashicorp/http-echo:latest
+          args:
+            - "-text=Hello from the Backend!"
+          ports:
+            - containerPort: 5678
+  selector:
+    matchLabels:
+      app: backend-app
+

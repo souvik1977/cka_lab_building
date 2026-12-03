@@ -1,0 +1,23 @@
+
+# Defining a web-pod which will be following the PodAffinity rule
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-app-pod
+  labels:
+    app: web-app-pod
+spec:
+  containers:
+    - name: web-app-pod-cont
+      image: nginx:alpine
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+            - key: app
+              operator: In
+              values:
+                - redis-cache
+          topologyKey: kubernetes.io/hostname
