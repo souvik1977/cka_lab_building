@@ -1,0 +1,5 @@
+.mytoken.txt
+*.pem
+.env
+
+.mytoken.txt
