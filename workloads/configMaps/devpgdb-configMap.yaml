@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: devpgdb-config
+data:
+  POSTGRES_DB: "orders_db"
+  POSTGRES_USER: "app_user"
+  POSTGRES_PASSWORD: "devpassword123"
+  DB_HOST: "devpgdb-svc"
+  DB_PORT: "5432"

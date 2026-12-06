@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: myapp-replicas
+  labels:
+    app: myapp-frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      tier: frontend
+  template:
+    metadata:
+      labels:
+        tier: frontend
+    spec:
+      initContainers:
+        - name: page-generator
+          image: alpine:latest
+          command: ["/bin/sh"]
+          args: ["/usr/script/generate-page.sh"]
+          volumeMounts:
+           - name: shared-web-data
+             mountPath: /mnt
+           - name: script-volume
+             mountPath: /usr/script
+      containers:
+        - name: myapp
+          image: httpd:latest
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: shared-web-data
+              mountPath: /usr/local/apache2/htdocs/
+      volumes:
+        - name: shared-web-data
+          emptyDir: {}
+        - name: script-volume
+          configMap:
+            name: httpd-rs-configmap
+            defaultMode: 0755
+
+

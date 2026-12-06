@@ -1,0 +1,28 @@
+### Deployment to explain deployment strategy with rollingupdate
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-1-19-deployment
+  labels:
+    app: nginx-1-19-frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      tier: nginx-1-19-frontend-app
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 10%
+      maxSurge: 10%
+  template:
+    metadata:
+      labels:
+        tier: nginx-1-19-frontend-app
+    spec:
+      containers:
+        - name: nginx-1-19-cont
+          image: nginx:1.19
+          ports:
+            - containerPort: 80

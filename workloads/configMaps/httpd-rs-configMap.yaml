@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: httpd-rs-configmap
+data:
+  generate-page.sh: |
+    #!/bin/sh
+    echo "<h1>Welcome to Souvik's Website " > /mnt/index.html
+    echo "<p> Generated on: $(date)</p>" >> /mnt/index.html

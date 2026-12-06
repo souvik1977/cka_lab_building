@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: node-query-script
+data:
+  query.js: |
+    const { Client } = require('pg');
+
+    const client = new Client({
+      host: process.env.DB_HOST,
+      port: process.env.DB_PORT,
+      database: process.env.POSTGRES_DB,
+      user: process.env.POSTGRES_USER,
+      password: process.env.POSTGRES_PASSWORD,
+    });
+
+    async function runQuery() {
+      try {
+        await client.connect();
+        console.log('Connected to PostgreSQL successfully!');
+
+        // Create a sample table and insert a row
+        await client.query(`
+          CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(50),
+            role VARCHAR(50)
+          );
+        `);
+
+        await client.query(`
+          INSERT INTO users (name, role)
+          VALUES ('Alice', 'DevOps Engineer')
+          ON CONFLICT DO NOTHING;
+        `);
+
+        // Query the data and display it
+        const res = await client.query('SELECT * FROM users;');
+        console.table(res.rows);
+      } catch (err) {
+        console.error('Database query failed:', err);
+      } finally {
+        await client.end();
+      }
+    }
+
+    runQuery();

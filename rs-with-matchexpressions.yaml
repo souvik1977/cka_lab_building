@@ -1,0 +1,83 @@
+## Creating a pod with env qa
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-qa-pod
+  labels:
+    env: qa
+    app: frontend-app
+spec:
+  containers:
+    - image: nginx
+      name: qa-cont
+      ports:
+        - containerPort: 80
+      livenessProbe:
+        httpGet:
+          path: /
+          port: 80
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        failureThreshold: 1
+
+## Creating a pod with env prod
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-prod-pod
+  labels:
+    env: prod
+    app: frontend-app
+spec:
+  containers:
+    - image: nginx
+      name: prod-cont
+      ports:
+        - containerPort: 80
+      livenessProbe:
+        httpGet:
+          path: /
+          port: 80
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        failureThreshold: 1
+
+## Creating a ReplicaSet
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: frontend-nginx-rs
+spec:
+  replicas: 3
+  selector:
+    matchExpressions:
+      - key: env
+        operator: In
+        values:
+          - qa
+          - prod
+      - key: app
+        operator: In
+        values:
+          - frontend-app
+  template:
+    metadata:
+      labels:
+        app: frontend-app
+        env: prod
+    spec:
+      containers:
+        - image: nginx
+          name: frontend-app
+          ports:
+            - containerPort: 80
+          livenessProbe:
+           httpGet:
+             path: /
+             port: 80
+           initialDelaySeconds: 30
+           periodSeconds: 10
+           failureThreshold: 1

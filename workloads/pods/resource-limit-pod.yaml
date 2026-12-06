@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod 
+metadata:
+ name: resource-limit-demo 
+spec:
+ containers:
+ - name: web-container 
+   image: nginx 
+   ports:
+   - containerPort: 80
+   resources:
+     requests:
+       memory: "256Mi"
+       cpu: "300m"
+     limits:
+       memory: "300Mi"
+       cpu: "500m"

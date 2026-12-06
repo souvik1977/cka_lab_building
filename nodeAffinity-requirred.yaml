@@ -1,0 +1,46 @@
+# Defining a configMap for custom apache index.html
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: apache-config
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+     <title> Custom Nginx </title>
+    </head>
+    <body>
+     <h1>Welcome to NodeAffinity WebPage ! </h1>
+    </body>
+    </html>
+
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: with-node-affinity
+spec:
+  containers:
+    - name: with-node-affinity
+      image: nginx:alpine
+      ports:
+        - containerPort: 80
+      volumeMounts:
+        - name: apache-index-vol
+          mountPath: /usr/share/nginx/html
+  volumes:
+    - name: apache-index-vol
+      configMap:
+        name: apache-config
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+            - key: disk_type
+              operator: In
+              values:
+                - ssd

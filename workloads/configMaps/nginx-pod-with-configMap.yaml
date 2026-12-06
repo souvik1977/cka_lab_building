@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-color-pod
+spec:
+ containers:
+ - name: web-cont 
+   image: nginx
+   ports:
+   - containerPort: 80
+   volumeMounts:
+    - name: config-volume
+      mountPath: /usr/share/nginx/html/config
+    - name: index-volume
+      mountPath: /usr/share/nginx/html/index.html
+      subPath: index.html
+ volumes:
+   - name: config-volume
+     configMap:
+       name: nginx-color-config
+   - name: index-volume
+     configMap:
+       name: nginx-index-page-config

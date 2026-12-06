@@ -1,0 +1,33 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sport-config
+  namespace: test-namespace
+data:
+  sport: cricket
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sport-pod
+  namespace: test-namespace
+  labels:
+    app: sport-pod
+spec:
+  containers:
+    - name: sport-pod
+      image: alpine
+      ports:
+        - containerPort: 80
+      env:
+        - name: SPORTS
+          valueFrom:
+            configMapKeyRef:
+              name: sport-config
+              key: sport
+      command:
+        - /bin/sh
+        - -c
+        - while true; do echo "$(date) Students are playing $SPORTS"; sleep 10; done;
