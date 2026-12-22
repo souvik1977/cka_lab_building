@@ -348,4 +348,54 @@ spec:
            initialDelaySeconds: 30
            periodSeconds: 10
            failureThreshold: 1
-	  
+
+
+
+## Testing matchExpressions
+
+#### Scenario 1 - Step 1: 
+Create a ReplicaSet using below 'selector' 
+
+selector:
+    matchExpressions:
+      - key: env
+        operator: NotIn
+        values:
+          - qa
+          - prod
+      - key: app
+        operator: In
+        values:
+          - frontend-app
+
+
+When you will create this as per previous manifest file given, you will see that 5 Pods are running.
+
+#### Scenario 2 - Step 2:
+
+Now comment out above key-value pairs and add below key-value pairs under 'matchExpressions' in the manifest file
+
+selector:
+    matchExpressions:
+      - key: env
+        operator: Exists
+
+Delete the ReplicaSet while keeping the Pods orphaed
+
+kc delete rs frontend-nginx-rs --cascade=orphan
+
+Recreate the ReplicaSet with modified manifest file
+
+kc apply -f rs-matchExpressions-dynamic.yaml
+
+You will now see 3 Pods are running as 'env' label is there in all pods
+
+
+#### Scenario 3 - Deleting label of an existing pod
+
+If you will delete 'env' label of an existing pod, ReplicaSet will create a new pod
+
+kc delete pod <pod-name> env- #You can replace 'env' with any label-key followed by '-'
+
+kc get pods # you will observ a new pod has cameup
+
