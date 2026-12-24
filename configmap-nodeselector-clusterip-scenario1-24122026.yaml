@@ -1,0 +1,43 @@
+## Marked a node with label disktype=ssd
+#kubectl label node <node-name> disktype=ssd
+
+# Defining a config map
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+data:
+  index.html: |
+    <h1>Production SSD Node</h1>
+
+
+# Defining Pod
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-ssd
+  labels:
+    app: web
+    tier: frontend
+spec:
+  containers:
+  - name: web-ssd-cont
+    image: nginx:alpine
+    volumeMounts:
+      - name: web-config-volume
+        mountPath: /usr/share/nginx/html
+   
+
+  volumes:
+    - name: web-config-volume
+      configMap:
+        name: web-config
+
+
+# Exposing Pod using clusterIP service named web-internal-svc
+# kubectl expose pod <pod-name> --name=web-internal-svc --port=80
+
+
+# Testing: Create a busybox container and run
+# kubectl run tmp --image=busybox:1.28 --rm -it --restart=Never -- wget -qO- web-internal-svc

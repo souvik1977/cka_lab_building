@@ -1,0 +1,50 @@
+## Creating a Pod named 'api-v1' with image 'nginx:alpine' and labels app=payment and env=staging
+# kc run api-v1 --image=nginx:alpine --labels=app=payment,env=staging
+
+## Creating a Pod named 'api-v2' with image 'nginx:alpine' and labels app=payment and env=prod
+# kc run api-v2 --image=nginx:alpine --labels=app=payment,env=prod
+
+## Define the ReplicaSet
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  annotations: 
+     owner: payments-team
+  name: payment-rs
+spec:
+  replicas: 3
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - payment
+      - key: env
+        operator: Exists
+  template:
+    metadata:
+      labels:
+        app: payment
+        env: prod
+    spec:
+      containers:
+        - name: payment-cont
+          image: nginx:alpine
+
+
+
+## Creating the Service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-nodeport-svc
+spec:
+  type: NodePort
+  selector:
+    app: payment
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30080

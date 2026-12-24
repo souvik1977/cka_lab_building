@@ -1,0 +1,49 @@
+## Labeling the worker nodes while leaving the control plane
+# kc label node worker01.lab.example.com workload=general
+# kc label node worker02.lab.example.com workload=general
+
+## Creating configMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-env
+  namespace: kube-system
+data:
+  LOG_LEVEL: warn
+  OUTPUT_FORMAT: json
+
+## Defining DaemonSets
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: log-collector
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels:
+      name: log-collector
+  template:
+    metadata:
+      labels: 
+        name: log-collector
+    spec:
+      nodeSelector:
+        workload: general
+#      affinity:
+#        nodeAffinity:
+#          requiredDuringSchedulingIgnoredDuringExecution:
+#            nodeSelectorTerms:
+#              - matchExpressions:
+#                - key: workload
+#                  operator: In
+#                  values:
+#                    - general
+      containers:
+        - name: log-collector
+          image: busybox:1.28
+          command: ["sleep", "3600"]
+          envFrom:
+            - configMapRef: 
+                name: agent-env
+
